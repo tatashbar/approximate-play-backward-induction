@@ -1,0 +1,49 @@
+== Worked example of the introduction (Delta = 1/2, eps = 1/20) ==
+x = 1/10  first-mover error = 1/7  probability of missing BI = 8/35 = 0.2286  independent errors 1-(1-x)^2 = 19/100
+first mover: value after correct action = 9/20  after wrong action = 1/10  actual margin = 7/20
+Delta = 1/2, eps = 1/10, three players, depth 3: q = ['0', '1/5', '3/5', '1']  probability of missing BI = 1
+== Theorem 2: equality in the complete tree with a fresh mover per level ==
+Delta=1/2 eps=1/50: L = q_T verified for T=1..6; q_6 = 0.410174
+Delta=1/2 eps=1/10: L = q_T verified for T=1..6; q_6 = 1.000000
+Delta=1/4 eps=1/50: L = q_T verified for T=1..6; q_6 = 1.000000
+Delta=1/4 eps=1/10: L = q_T verified for T=1..6; q_6 = 1.000000
+== Theorem 2: first depth with q_T = 1 at Delta = 1/2 ==
+limit constant Delta - log(1+Delta) = 0.094535
+1/eps=100 T*=12 eps*T*=0.120000
+1/eps=1000 T*=98 eps*T*=0.098000
+1/eps=10000 T*=949 eps*T*=0.094900
+1/eps=100000 T*=9458 eps*T*=0.094580
+== Theorem 1: coefficients ==
+n=3, Delta=1/4: T=1: 0, T=2: 4, T=3: 12, T=4: 16, T=5: 18, T=6: 18, T=7: 18
+n=3, Delta=1/2: T=1: 0, T=2: 2, T=3: 6, T=4: 6, T=5: 6, T=6: 6, T=7: 6
+== Theorem 1: matching construction, every subgame checked exactly ==
+largest |(Q - m x)/x^2 - coefficient| at x = 1e-5 over Delta in {1/4,1/2,3/4,1}, n <= 4, T <= 2n+1: 0.002840
+n=3 Delta=1/4 T=3 1/x=1000 (Q-3x)/x^2=12.09687 limit=12
+n=3 Delta=1/4 T=3 1/x=10000 (Q-3x)/x^2=12.00961 limit=12
+n=3 Delta=1/4 T=3 1/x=100000 (Q-3x)/x^2=12.00096 limit=12
+n=3 Delta=1/4 T=4 1/x=1000 (Q-3x)/x^2=16.09566 limit=16
+n=3 Delta=1/4 T=4 1/x=10000 (Q-3x)/x^2=16.00951 limit=16
+n=3 Delta=1/4 T=4 1/x=100000 (Q-3x)/x^2=16.00095 limit=16
+n=3 Delta=1/4 T=5 1/x=1000 (Q-3x)/x^2=18.09853 limit=18
+n=3 Delta=1/4 T=5 1/x=10000 (Q-3x)/x^2=18.00981 limit=18
+n=3 Delta=1/4 T=5 1/x=100000 (Q-3x)/x^2=18.00098 limit=18
+n=3 Delta=1/4 T=6 1/x=1000 (Q-3x)/x^2=18.09853 limit=18
+n=3 Delta=1/4 T=6 1/x=10000 (Q-3x)/x^2=18.00981 limit=18
+n=3 Delta=1/4 T=6 1/x=100000 (Q-3x)/x^2=18.00098 limit=18
+== Lemma 8: slot count by enumeration ==
+Delta=1/4: maximum equals the coefficient for n<=3, n<=T<=2n
+Delta=1/2: maximum equals the coefficient for n<=3, n<=T<=2n
+Delta=3/4: maximum equals the coefficient for n<=3, n<=T<=2n
+Delta=1: maximum equals the coefficient for n<=3, n<=T<=2n
+Delta=1/4: maximum equals the coefficient for n=4, T=4,5,6
+Delta=1/2: maximum equals the coefficient for n=4, T=4,5,6
+== Section 7: payoff loss ==
+loss = 1-(1-x)^(n-1)+eps verified for n=2,3,4, Delta=1/4,1/2,1, x=1/1000
+== Section 7: one player, one-shot test ==
+Delta=1/2 x=1/10 T=1: largest one-shot gain=1/20 miss=1/10 full regret=1/20
+Delta=1/2 x=1/10 T=3: largest one-shot gain=1/20 miss=3/10 full regret=3/20
+Delta=1/2 x=1/10 T=5: largest one-shot gain=1/20 miss=1/2 full regret=1/4
+Delta=1/2 x=1/10 T=8: largest one-shot gain=1/20 miss=4/5 full regret=2/5
+Delta=1/2 x=1/10 T=10: largest one-shot gain=1/20 miss=1 full regret=1/2
+Delta=1/2 x=1/10 T=12: largest one-shot gain=1/20 miss=1 full regret=1/2
+All checks passed

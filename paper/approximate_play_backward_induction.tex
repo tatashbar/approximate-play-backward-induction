@@ -1,0 +1,496 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks,hyperfootnotes=false,pdftitle={How far can approximate play depart from backward induction?},pdfauthor={Tohid Atashbar}]{hyperref}
+\usepackage{etoolbox}
+\renewcommand{\baselinestretch}{1.213}
+\AtBeginEnvironment{table}{\renewcommand{\baselinestretch}{1}\selectfont}
+\AtBeginEnvironment{tabular}{\renewcommand{\baselinestretch}{1}\selectfont}
+\makeatletter
+\renewcommand\@biblabel[1]{}
+\renewenvironment{thebibliography}[1]{\section*{References}%
+  \list{}{\usecounter{enumiv}\setlength{\labelwidth}{0pt}\setlength{\labelsep}{0pt}\setlength{\leftmargin}{1.5em}%
+  \setlength{\itemindent}{-1.5em}\setlength{\itemsep}{3pt}\setlength{\parsep}{0pt}}%
+  \sloppy\clubpenalty4000\widowpenalty4000\sfcode`\.=\@m}{\endlist}
+\newcommand{\inputrows}[1]{\@@input #1 }
+\makeatother
+\setlength{\emergencystretch}{3em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\theoremstyle{definition}\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\D}{\Delta}
+\newcommand{\one}{\mathbf 1}
+\title{How far can approximate play depart\\ from backward induction?\\[6pt] \large Depth, player count and full continuation deviations}
+\author{Tohid Atashbar\thanks{The views expressed in this paper are those of the author and do not necessarily
+represent the views of the IMF, its Executive Board, or IMF management.}}
+\date{Version 1.0, 16 December 2026. Not yet peer reviewed.}
+\begin{document}
+\maketitle
+\begin{abstract}
+In a finite game of perfect information in which every mover prefers the backward-induction action by at least a fixed margin $\D$, how likely can a profile that is approximately subgame perfect, with tolerance $\eps$ in every subgame against all unilateral continuation strategies, be to leave the backward-induction path? We show that the answer depends on the depth $T$ of the game and on the number $n$ of players. With at least as many players as decisions, the largest probability is given exactly by a scalar recursion; it reaches one at a depth of order $1/\eps$, and $\eps$ times the first such depth tends to $\D-\log(1+\D)$. With a fixed number of players, the probability is at most the smaller root of a quadratic, whatever the depth. For fixed $n$ and $\D$ we give the expansion of the largest probability to second order in $x=\eps/\D$, uniformly in the depth. Its first-order term is $\min(n,T)\,x$. Its second-order coefficient grows with the depth beyond $n$ exactly when $\D<1/2$ and $n\ge2$, and it stops growing at depth $2n-1$. We also give the corresponding expansion for the largest loss of expected payoff, the exact answer for a single player under the full and the one-shot test, bounds with public chance moves, and an exact finite characterization of the largest probability by a recursion over sets. The results concern behavioral strategies and the probability of terminal histories; a program checks the constructions and the combinatorial step of the main proof in exact rational arithmetic.
+\end{abstract}
+
+\noindent\textbf{Keywords:} backward induction; approximate subgame perfect equilibrium; $\eps$-equilibrium; perfect information; robustness.
+
+\noindent\textbf{JEL codes:} C72, C73.
+
+\section{Introduction}\label{sec:intro}
+Backward induction selects a unique path in a finite game of perfect information without ties. Approximate subgame perfection allows every player in every subgame to fall short of a best reply by a small amount $\eps$. If every mover strictly prefers the backward-induction action by a margin $\D$, and players use pure strategies, then for $\eps<\D$ approximate subgame perfection selects the backward-induction path. With behavioral strategies this is no longer so: a mover may take the wrong action with a small probability, and these small probabilities interact across decisions. This paper asks how large the probability of leaving the backward-induction path can be, as a function of $\eps$, $\D$, the depth $T$ of the game and the number $n$ of players.
+
+\paragraph{A small example.} Take $\D=1/2$ and $\eps=1/20$, and put $x=\eps/\D=1/10$. A single decision with payoffs $\D$ for the right action and $0$ for the wrong one can be taken wrongly with probability $x$: the expected loss is then $x\D=\eps$. Now add a second stage. Player~1 moves first. Each of her actions leads to a node of player~2, who again receives $\D$ for his right action and $0$ for his wrong one, and takes the wrong action with probability $x$ at both nodes. Player~1 receives $\D$ if both act rightly and $0$ if she acts rightly and player~2 does not; she receives $0$ if she acts wrongly and player~2 rightly, and $1$ if both act wrongly. Her backward-induction comparison is $\D$ against $0$. Her actual values are $\D(1-x)=9/20$ after the right action and $x=1/10$ after the wrong one, a margin of $7/20$ instead of $1/2$. She may therefore act wrongly with probability $\eps/(7/20)=1/7$, and the backward-induction path is left with probability $1/7+(6/7)(1/10)=8/35\approx0.2286$, more than the probability $1-(1-x)^2=19/100$ that two independent errors of size $x$ would give. Later errors lower the value of the right action and raise the value of the wrong one, and so allow larger earlier errors. With $\eps=1/10$ instead and three such stages, the same construction leaves the backward-induction path with probability one (Section~\ref{sec:programs}).
+
+\paragraph{Results.} Write $L_n$ for the largest probability of leaving the backward-induction path, over all games with at most $T$ decisions on each path, at most $n$ players and margin $\D$, and over all approximately subgame perfect profiles (Section~\ref{sec:model}). Theorem~\ref{thm:enough} gives $L_n$ exactly by a scalar recursion when $n\ge T$; in particular, for any $\eps>0$ there are games of depth of order $1/\eps$ in which approximate subgame perfection puts probability one on histories that backward induction excludes. Theorem~\ref{thm:fixed} shows that with a fixed number of players this cannot happen: $L_n$ is at most the smaller root of a quadratic, independently of the depth. Theorem~\ref{thm:joint} gives the expansion of $L_n$ to second order in $x$, uniformly in the depth. The first-order term $\min(n,T)\,x$ says that to first order each player can err with probability $x$. The second-order coefficient records how the errors of different players can support one another. Additional decisions beyond $n$ raise it if and only if $\D<1/2$ (and $n\ge2$): an additional decision lets a player who has already moved take part in a later exit subtree, which raises the value of the wrong action of the later mover by $1/\D$ in normalized units, at a cost of $1$ to the earlier player's own margin and $1$ to her budget of regret.
+
+Section~\ref{sec:other} treats three other questions: the largest loss of expected payoff of one player, for which the first-order term is $\min\{T,n-1+\D\}\,x$; a single player, for whom the largest probability is $\min(1,x)$ under the full test and $\min(1,Tx)$ under the one-shot test; and public chance moves. Section~\ref{sec:exact} characterizes $L_n$ for all parameters by a recursion over sets.
+
+\paragraph{Plan.} Section~\ref{sec:model} defines the model. Section~\ref{sec:bounds} proves the basic lemmas and the two nonasymptotic bounds. Section~\ref{sec:upper} proves the upper bound of Theorem~\ref{thm:joint} and Section~\ref{sec:construction} the matching lower bound. Section~\ref{sec:programs} describes the program, Section~\ref{sec:literature} the relation to earlier work, and Section~\ref{sec:limits} the limits of the results.
+
+\section{Model}\label{sec:model}
+\begin{definition}[Games]
+A \emph{game} is a finite rooted tree. Each non-terminal node (a \emph{decision node}) has exactly two children and is assigned a \emph{mover}, one of the players $1,\dots,n$. Each terminal node carries a payoff vector in $[0,1]^n$. Players observe all previous moves (perfect information), and there are no chance moves except in Section~\ref{sec:chance}. The \emph{depth} of a game is the largest number of decision nodes on a path from the root to a terminal node. For a node $v$, the \emph{subgame} $\Gamma_v$ is the subtree rooted at $v$.
+\end{definition}
+
+\begin{definition}[Backward induction and margin]
+Let $\D\in(0,1]$. A game has \emph{margin $\D$} if backward induction is well defined and strict with margin $\D$: at every decision node $v$, with mover $i$, one child $C(v)$ (the \emph{correct child}) gives player $i$ a backward-induction payoff at least $\D$ larger than the other child $W(v)$ (the \emph{wrong child}). Backward-induction payoffs are computed from the terminal nodes upward, each mover choosing the correct child. The \emph{backward-induction path} of $\Gamma_v$ is the path from $v$ that always moves to the correct child; its terminal node is the \emph{backward-induction terminal history} of $\Gamma_v$.
+\end{definition}
+
+\begin{definition}[Profiles, regret, approximate subgame perfection]
+A \emph{behavioral profile} $\sigma$ assigns to each decision node $v$ a probability $p_v\in[0,1]$ with which the mover moves to $W(v)$; randomizations at different nodes are independent. For a subgame $\Gamma_v$ and a player $j$, let $U_j(v)$ be the expected payoff of $j$ in $\Gamma_v$ under $\sigma$ and $U^*_j(v)$ the largest expected payoff $j$ can obtain in $\Gamma_v$ by changing her own behavior at any of her nodes in $\Gamma_v$, the others' behavior being fixed. The \emph{regret} of $j$ in $\Gamma_v$ is $U^*_j(v)-U_j(v)\ge0$. For $\eps\ge0$, $\sigma$ is an \emph{$\eps$-subgame perfect equilibrium} ($\eps$-SPE) if the regret of every player in every subgame is at most $\eps$.
+\end{definition}
+
+Every subgame of a game with margin $\D$ again has margin $\D$, and the restriction of an $\eps$-SPE to a subgame is an $\eps$-SPE of the subgame. In a perfect-information game, $U^*_j$ is computed from the bottom: at a node of $j$ it is the larger of the values $U^*_j$ of the two children, and at a node of another player it is the average of the two with weights $1-p_v$ and $p_v$.
+
+\begin{definition}[Miss probability]
+The \emph{miss probability} of $\Gamma_v$ under $\sigma$ is the probability that play in $\Gamma_v$ does not reach its backward-induction terminal history, that is, that some node of its backward-induction path is left through the wrong child. It equals the total variation distance between the distribution of terminal histories under $\sigma$ and the point mass on the backward-induction terminal history. Let $L_n=L_n(T,\D,\eps)$ be the supremum of the miss probability of the root over all games with at most $n$ players, depth at most $T$ and margin $\D$, and all $\eps$-SPE of these games.
+\end{definition}
+
+Throughout, put
+\[
+ x=\frac{\eps}{\D},\qquad m=\min(n,T),\qquad k=T-m,\qquad z_+=\max(z,0),\qquad g(q)=\D-(1+\D)q .
+\]
+
+\section{Statement of the main result}\label{sec:main}
+\begin{theorem}[Joint expansion]\label{thm:joint}
+Fix $n\ge1$ and $\D\in(0,1]$. Let
+\[
+ \kappa(n,T,\D)=\frac{1}{\D}\binom m2+\Bigl(\frac1\D-2\Bigr)_+\sum_{r=1}^{m}\min(k,r-1).
+\]
+There are constants $K$ and $x_0>0$, depending only on $n$ and $\D$, such that for every integer $T\ge1$ and every $x\in(0,x_0]$,
+\[
+ \bigl|\,L_n-mx-\kappa(n,T,\D)\,x^2\,\bigr|\le Kx^3 .
+\]
+\end{theorem}
+
+The second term of $\kappa$ is positive only if $\D<1/2$, $n\ge2$ and $T>n$. Since $\min(k,r-1)$ stops growing at $k=r-1$, the coefficient stops growing at $T=2n-1$. With three players and $\D=1/4$ the coefficient is $12$ at depth three, $16$ at depth four and $18$ at all depths from five on; at $\D=1/2$ it is $6$ for all $T\ge3$ (Section~\ref{sec:programs}). The upper bound is proved in Section~\ref{sec:upper} and the lower bound in Section~\ref{sec:construction}.
+
+\section{Basic lemmas and two nonasymptotic bounds}\label{sec:bounds}
+In this section $\Gamma$ is a game with margin $\D$ and $\sigma$ an $\eps$-SPE of it. For a decision node $v$ with mover $i$ we write $V_C$ and $V_W$ for the expected payoffs $U_i$ of player $i$ in the subgames at $C(v)$ and $W(v)$, and $a$ and $b$ for her backward-induction payoffs there, so that $a\ge b+\D$.
+
+\begin{lemma}[Actual margin]\label{lem:gap}
+If the miss probabilities of the subgames at $C(v)$ and at $W(v)$ are at most $e$, then $V_C\ge(1-e)a$, $V_W\le b+e(1-b)$, and
+\[
+ V_C-V_W\ \ge\ (1-e)(a-b)-e\ \ge\ g(e).
+\]
+\end{lemma}
+\begin{proof}
+Step 1. In the subgame at $C(v)$ the backward-induction terminal history, where $i$ receives $a$, is reached with probability at least $1-e$; all payoffs are nonnegative, so $V_C\ge(1-e)a$.
+Step 2. In the subgame at $W(v)$ the backward-induction terminal history, where $i$ receives $b$, is reached with probability $1-e'$ for some $e'\le e$, and every other terminal history gives at most $1$. So $V_W\le(1-e')b+e'=b+e'(1-b)\le b+e(1-b)$.
+Step 3. Subtracting, $V_C-V_W\ge(1-e)a-b-e(1-b)=(1-e)(a-b)-e$. Since $a-b\ge\D$, this is at least $(1-e)\D-e=g(e)$.
+\end{proof}
+
+For a subgame $\Gamma_v$ and a player $i$, let $\sigma^i$ be the strategy of $i$ that takes the correct action at every node of $i$ on the backward-induction path of $\Gamma_v$ and agrees with $\sigma$ elsewhere. Let $D_i(v)$ be the probability, under $\sigma$, that the first node of the backward-induction path of $\Gamma_v$ that is left through the wrong child belongs to $i$. Then the miss probability of $\Gamma_v$ is $\sum_iD_i(v)$.
+
+\begin{lemma}[Correction and first errors]\label{lem:first}
+Suppose that the miss probabilities of all subgames at the children $C(u)$ and $W(u)$ of the nodes $u$ on the backward-induction path of $\Gamma_v$ are at most $e$, and that $g(e)\ge0$. Then the gain of player $i$ from replacing $\sigma$ by $\sigma^i$ in $\Gamma_v$ is at least $g(e)\,D_i(v)$. In particular, $D_i(v)\le\eps/g(e)$ if $g(e)>0$.
+\end{lemma}
+\begin{proof}
+Let $v=u_1,u_2,\dots,u_\ell$ be the decision nodes of the backward-induction path of $\Gamma_v$, so that $u_{s+1}=C(u_s)$. We show by induction on $s$, from $s=\ell$ down to $s=1$, that the gain $G(u_s)$ of $i$ from $\sigma^i$ in $\Gamma_{u_s}$ satisfies $G(u_s)\ge g(e)D_i(u_s)$. Write $p=p_{u_s}$ and let $u_{\ell+1}$ be the terminal node, where $G=D_i=0$.
+
+Step 1 (node of another player). Behavior at $u_s$ and in $W(u_s)$ is the same under both strategies (the latter subgame contains no node of the backward-induction path of $\Gamma_v$). So $G(u_s)=(1-p)G(u_{s+1})$ and $D_i(u_s)=(1-p)D_i(u_{s+1})$, and the claim follows from the claim at $u_{s+1}$.
+
+Step 2 (node of $i$). Under $\sigma^i$ the play moves to $u_{s+1}$; under $\sigma$ it moves to $W(u_s)$ with probability $p$. Hence
+\[
+ G(u_s)=\bigl[U^{\sigma^i}_i(u_{s+1})-U_i(u_{s+1})\bigr]+p\bigl[U_i(u_{s+1})-U_i(W(u_s))\bigr]
+ \ge G(u_{s+1})+p\,g(e),
+\]
+by Lemma~\ref{lem:gap} applied at $u_s$. Since $D_i(u_s)=p+(1-p)D_i(u_{s+1})\le p+D_i(u_{s+1})$ and $g(e)\ge0$, the claim at $u_{s+1}$ gives $G(u_s)\ge g(e)D_i(u_s)$.
+
+Step 3. Since $\sigma$ is an $\eps$-SPE, $G(v)\le\eps$.
+\end{proof}
+
+The induction in Step~2 also shows that $U^{\sigma^i}_i(u)\ge U_i(u)$ at every node $u$ of the backward-induction path: correcting one's own errors on that path never hurts when $g(e)\ge0$.
+
+\begin{theorem}[Enough players]\label{thm:enough}
+Let $q_0=0$ and, for $t\ge0$,
+\[
+ q_{t+1}=\begin{cases}q_t+(1-q_t)\,\eps/g(q_t)&\text{if }g(q_t)>\eps,\\
+ 1&\text{if }g(q_t)\le\eps.\end{cases}
+\]
+Then $L_n\le q_T$ for every $n$, with equality if $n\ge T$. Let $T^*(\eps)$ be the first $T$ with $q_T=1$. Then $\eps\,T^*(\eps)\to\D-\log(1+\D)$ as $\eps\downarrow0$.
+\end{theorem}
+\begin{proof}
+Step 1 (the map is increasing). Put $\phi(q)=q+(1-q)\eps/g(q)$ for $g(q)>\eps$ and $\phi(q)=1$ otherwise. On $\{g>\eps\}$, $\phi(q)=1-(1-q)(1-\eps/g(q))$ is increasing, because $1-q$ and $1-\eps/g(q)$ are positive and decreasing; and $\phi\le1$. So $\phi$ is nondecreasing on $[0,1]$, and $q_t$ is nondecreasing in $t$.
+
+Step 2 (upper bound). We show by induction on the depth $t$ that every subgame of depth at most $t$ has miss probability at most $q_t$. For $t=0$ the subgame is a terminal node. Let the root $v$ of a subgame of depth $t+1$ have mover $i$; its two children have subgames of depth at most $t$, with miss probabilities at most $q_t$. If $g(q_t)\le\eps$ there is nothing to show. Otherwise Lemma~\ref{lem:gap} gives $V_C-V_W\ge g(q_t)>0$. Moving to $C(v)$ at $v$, with behavior elsewhere unchanged, gains $p_v(V_C-V_W)$, which is at most $\eps$; so $p_v\le\eps/g(q_t)$. The miss probability of $\Gamma_v$ is $p_v+(1-p_v)e_C$, where $e_C\le q_t$ is that of $\Gamma_{C(v)}$; it is increasing in $p_v$ and in $e_C$, hence at most $\phi(q_t)=q_{t+1}$.
+
+Step 3 (game attaining $q_T$). Let $n\ge T$. Take the complete binary tree of depth $T$ in which all nodes at level $\ell$ (the root has level $0$) belong to player $\ell+1$, and call the left child of every node correct. Player $\ell+1$'s payoff at a terminal node $z$ is determined by the node $v$ of level $\ell$ above $z$: if $z$ lies in the subgame at $C(v)$, it is $\D$ if $z$ is the backward-induction terminal history of that subgame and $0$ otherwise; if $z$ lies in the subgame at $W(v)$, it is $0$ if $z$ is the backward-induction terminal history of that subgame and $1$ otherwise. The margin is $\D$ at every node. At a node of level $\ell$ with $t=T-\ell-1$ levels below its children, let the wrong action have probability $\eps/g(q_t)$ if $g(q_t)>\eps$ and $1$ otherwise. By induction from the bottom, both children have miss probability exactly $q_t$, so the mover's values are $V_C=\D(1-q_t)$ and $V_W=q_t$, with difference $g(q_t)$, and the miss probability at the node is $q_{t+1}$.
+
+Step 4 (the profile is an $\eps$-SPE). Player $\ell+1$ moves only at level $\ell$, and nodes of the same level have disjoint subgames. In a subgame rooted at a node of level $\ell$ her only relevant choice is at the root, and her regret is $p\,(V_C-V_W)=\eps$ if $g(q_t)>\eps$. If $g(q_t)\le\eps$, she takes the wrong action surely and her regret is $(V_C-V_W)_+=g(q_t)_+\le\eps$. In a subgame rooted higher, her regret is the average of her regrets at the level-$\ell$ nodes it contains, weighted by the probabilities of reaching them, hence at most $\eps$. Players moving at higher levels have no nodes in the subgame. So the miss probability of the root equals $q_T$, and $L_n=q_T$.
+
+Step 5 (critical depth). Let $h(q)=g(q)/(1-q)=(1+\D)-1/(1-q)$, decreasing on $[0,1)$, and $H(q)=\int_0^qh=(1+\D)q+\log(1-q)$. Put $c=\D/(1+\D)$, the zero of $g$, so that $H(c)=\D-\log(1+\D)$. While $g(q_t)>\eps$ the step is $q_{t+1}-q_t=\eps/h(q_t)$, and since $h$ is decreasing,
+\[
+ H(q_{t+1})-H(q_t)\le(q_{t+1}-q_t)\,h(q_t)=\eps .
+\]
+Lower bound on $T^*$: put $N=T^*-1$. Then $g(q_t)>\eps$, hence $q_t<c$, for $t<N$, and $g(q_N)\le\eps$, hence $q_N\ge c-\eps/(1+\D)$. The last of these steps may end beyond $c$, even close to $1$, so we cut it at $c$. For $t<N$, since $h$ is decreasing and nonnegative on $[0,c]$, $\eps=(q_{t+1}-q_t)\,h(q_t)\ge\int_{q_t}^{\min(q_{t+1},c)}h$. Summing over $t<N$ gives $\eps N\ge H(\min(q_N,c))\ge H(c)-\D\eps/(1+\D)$, because $0\le h\le\D$ on $[0,c]$. Hence $\eps T^*\ge H(c)-\eps$. Upper bound on $T^*$: fix $\eta\in(0,c)$. While $q_{t+1}\le c-\eta$, the increment of $H$ is at least $(q_{t+1}-q_t)h(q_{t+1})=\eps\,h(q_{t+1})/h(q_t)\ge\eps(1-K_\eta\eps)$, because $h$ is Lipschitz and bounded below by $h(c-\eta)>0$ on $[0,c-\eta]$, and the step is at most $\eps/h(c-\eta)$; so there are at most $H(c)/(\eps(1-K_\eta\eps))+1$ such steps. Every other step before $T^*$ starts from some $q_t\in(c-\eta-\eps/h(c-\eta),c)$ and has length $(1-q_t)\eps/g(q_t)\ge\eps/\D$, since $(1-q)\D\ge g(q)$ for $q\ge0$; there are at most $\D\eta/\eps+O(1)$ of them. Hence $\limsup\eps T^*\le H(c)+\D\eta$ for every $\eta>0$.
+\end{proof}
+
+\begin{theorem}[Fixed number of players]\label{thm:fixed}
+If $4n(1+\D)\eps\le\D^2$, then for every depth $T$
+\[
+ L_n\le r:=\frac{\D-\sqrt{\D^2-4n(1+\D)\eps}}{2(1+\D)} .
+\]
+\end{theorem}
+\begin{proof}
+The number $r$ is the smaller root of $r\,g(r)=n\eps$, and $r\le\D/(2(1+\D))$, so $g(r)\ge\D/2>0$. We show by induction on the depth that every subgame has miss probability at most $r$. Terminal nodes have miss probability $0$. In a subgame $\Gamma_v$ of positive depth, all subgames at children of nodes of its backward-induction path are proper subgames, so by induction their miss probabilities are at most $r$. Lemma~\ref{lem:first} with $e=r$ gives $D_i(v)\le\eps/g(r)$ for each player $i$. Summing over the at most $n$ players, the miss probability of $\Gamma_v$ is at most $n\eps/g(r)=r$.
+\end{proof}
+
+The following consequences for small $x$ are used in Sections~\ref{sec:upper} and~\ref{sec:other}. Here and below $K$ denotes a constant depending only on $n$ and $\D$, not always the same, and $x_0>0$ a threshold depending only on $n$ and $\D$, small enough for each use; in particular $x_0\le\D/(4n(1+\D))$, so that $g(2nx)>0$ for $x\le x_0$.
+
+\begin{lemma}[Small tolerance]\label{lem:small}
+Let $x\le x_0$, let $\Gamma$ have at most $n$ players, and let $\sigma$ be an $\eps$-SPE. In every subgame $\Gamma_v$: (a) the miss probability is at most $2nx$; (b) $D_i(v)\le x(1+Kx)$ for every player $i$; (c) the sum of the probabilities $p_u$ over the nodes $u$ of player $i$ on the backward-induction path of $\Gamma_v$ is at most $x(1+Kx)$; (d) the sum of $p_u$ over all nodes $u$ of that path is at most $nx(1+Kx)$.
+\end{lemma}
+\begin{proof}
+(a) By Theorem~\ref{thm:fixed}, the miss probability is at most $r=n\eps/g(r)\le2n\eps/\D=2nx$. (b) Lemma~\ref{lem:first} with $e=r$ gives $D_i(v)\le\eps/g(r)$, and $g(r)\ge\D-2n(1+\D)x$, so $\eps/g(r)\le x(1+Kx)$. (c) $D_i(v)$ is the sum of $p_u$ times the probability of reaching $u$, over the nodes $u$ of $i$ on the path, and that probability is at least $1-2nx$ by (a). So the sum of the $p_u$ is at most $D_i(v)/(1-2nx)\le x(1+Kx)$. (d) Sum (c) over the players.
+\end{proof}
+
+\begin{lemma}[Expansion of the recursion]\label{lem:qexp}
+For each fixed $t$, $q_t=tx+\binom t2x^2/\D+O_t(x^3)$ as $x\downarrow0$.
+\end{lemma}
+\begin{proof}
+By induction on $t$; $q_0=0$. If $q_t=tx+\binom t2x^2/\D+O(x^3)$, then $g(q_t)>\eps$ for small $x$, and
+\[
+ \frac{\eps}{g(q_t)}=\frac{x}{1-(1+\D)q_t/\D}=x\Bigl(1+\frac{1+\D}{\D}q_t\Bigr)+O(x^3).
+\]
+Hence $q_{t+1}=q_t+(1-q_t)x(1+\tfrac{1+\D}{\D}q_t)+O(x^3)=q_t+x+xq_t/\D+O(x^3)=(t+1)x+\bigl[\binom t2+t\bigr]x^2/\D+O(x^3)$, and $\binom t2+t=\binom{t+1}2$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:joint}: upper bound}\label{sec:upper}
+If $T\le n$, then $m=T$, $k=0$ and $\kappa=\binom T2/\D$, and the upper bound follows from Theorem~\ref{thm:enough} and Lemma~\ref{lem:qexp}, applied to the finitely many values $T\le n$. From now on $T>n$, so $m=n$ and $k=T-n$. Fix a game $\Gamma$ with depth at most $T$, at most $n$ players and margin $\D$, an $\eps$-SPE $\sigma$, and $x\le x_0$.
+
+\paragraph{Notation.} Let $v_1,\dots,v_\ell$ ($\ell\le T$) be the decision nodes of the backward-induction path of $\Gamma$, $\mu(t)$ the mover at $v_t$, $p_t$ the probability of the wrong action at $v_t$, and $a_j$ the payoff of player $j$ at the backward-induction terminal history. Let $W_t$ be the subgame at $W(v_t)$; its depth is at most $T-t$. For every player $j$ let $\beta_{t,j}$ be the payoff of $j$ at the backward-induction terminal history of $W_t$, $V_{t,j}$ the expected payoff of $j$ in $W_t$, and $R_{t,j}\in[0,\eps]$ the regret of $j$ in $W_t$. Write $b_t=\beta_{t,\mu(t)}$, so $a_{\mu(t)}\ge b_t+\D$ and $b_t\le1-\D$. Let $y_{t,j}=\min\{1,D_j(W(v_t))/x\}$, where $D_j(W(v_t))$ is the probability that the first wrong action on the backward-induction path of $W_t$ is taken by $j$. For a player $i$ let $I_i=\{t:\mu(t)=i\}$, $O_i$ the complement of $I_i$, and $f_i=\min I_i$ (the first node of $i$ on the path) when $I_i\neq\emptyset$.
+
+\begin{lemma}[Exit subgames]\label{lem:exit}
+For all $t$ and all players $j$: (a) $V_{t,j}\ge\beta_{t,j}-Kx$; (b) with $i=\mu(t)$, $V_{t,i}\le b_t+(1-b_t)\,x\sum_{j\ne i}y_{t,j}+Kx^2$; (c) $R_{t,j}\ge(\D-Kx)\,x\,y_{t,j}$; (d) if $y_{t,j}>0$ then $\beta_{t,j}\ge\D$; (e) at most $T-t$ players $j$ have $y_{t,j}>0$.
+\end{lemma}
+\begin{proof}
+(a) The backward-induction terminal history of $W_t$ is reached with probability at least $1-2nx$ (Lemma~\ref{lem:small}(a)), and payoffs are nonnegative.
+
+(b) By the remark after Lemma~\ref{lem:first} (with $e=2nx$, $g(e)>0$), $V_{t,i}$ is at most the expected payoff of $i$ in $W_t$ when $i$ corrects her actions on its backward-induction path. Under that correction the backward-induction terminal history of $W_t$, which gives $b_t$, is reached unless some other player takes a wrong action on that path, and any other terminal history gives at most $1$. The probability of a wrong action by $j$ on the path is at most the sum of the $p_u$ over the nodes $u$ of $j$ on it, which is at most $D_j(W(v_t))/(1-2nx)$, as in the proof of Lemma~\ref{lem:small}(c). By Lemma~\ref{lem:small}(b), $D_j(W(v_t))\le x\,y_{t,j}+Kx^2$. Summing over $j\ne i$ gives (b).
+
+(c) Lemma~\ref{lem:first} in $W_t$, with $e=2nx$, gives $R_{t,j}\ge g(2nx)\,D_j(W(v_t))\ge(\D-Kx)\,x\,y_{t,j}$.
+
+(d) If $y_{t,j}>0$, then $j$ moves at some node $u$ of the backward-induction path of $W_t$. The backward-induction payoff of $j$ at $u$ is $\beta_{t,j}$, and it exceeds her backward-induction payoff in $W(u)$, which is nonnegative, by at least $\D$.
+
+(e) The backward-induction path of $W_t$ has at most $T-t$ decision nodes, each with one mover.
+\end{proof}
+
+\begin{lemma}[Regret decomposition]\label{lem:decomp}
+Fix a player $i$ with $I_i\ne\emptyset$ and put $f=f_i$. For $t\ge f$ let $P'_t=\prod_{s\in O_i,\,f\le s<t}(1-p_s)$, let $P'_{\rm end}=\prod_{s\in O_i,\,s\ge f}(1-p_s)$, and for $u\in I_i$ let $w_u=p_u\prod_{s\in I_i,\,s<u}(1-p_s)$ and
+\[
+ M_u=P'_{\rm end}\,a_i+\sum_{t\in O_i,\,t>u}P'_t\,p_t\,V_{t,i}-P'_u\,V_{u,i}.
+\]
+Let $\tau^i$ be the strategy of $i$ in $\Gamma_{v_f}$ that takes the correct action at each of her nodes on the backward-induction path and plays a best continuation strategy in each $W_t$ with $t\in O_i$, $t>f$. Its gain over $\sigma$ in $\Gamma_{v_f}$ is
+\[
+ G_i=\sum_{u\in I_i}w_u\,M_u+\sum_{t\in O_i,\,t>f}P'_t\,p_t\,R_{t,i}\ \le\ \eps .
+\]
+\end{lemma}
+\begin{proof}
+Step 1. Let $Q_t=\prod_{s\in I_i,\,s<t}(1-p_s)$. Under $\sigma$ the node $v_t$ ($t\ge f$) is reached from $v_f$ with probability $P'_tQ_t$, and the backward-induction terminal history with probability $P'_{\rm end}Q_{\rm end}$, where $Q_{\rm end}=\prod_{s\in I_i}(1-p_s)$. Hence
+\[
+ U_i(v_f)=\sum_{t\ge f}P'_tQ_t\,p_t\,V_{t,i}+P'_{\rm end}Q_{\rm end}\,a_i .
+\]
+Step 2. Under $\tau^i$, player $i$ never leaves the path, $v_t$ is reached with probability $P'_t$, and in $W_t$ ($t\in O_i$) player $i$ obtains $V_{t,i}+R_{t,i}$. Hence
+\[
+ U^{\tau^i}_i(v_f)=\sum_{t\in O_i,\,t>f}P'_t\,p_t\,(V_{t,i}+R_{t,i})+P'_{\rm end}\,a_i .
+\]
+Step 3. The probability that $i$, acting alone, errs before $t$ is $1-Q_t=\sum_{u\in I_i,\,u<t}w_u$, and $1-Q_{\rm end}=\sum_{u\in I_i}w_u$; also $Q_up_u=w_u$ for $u\in I_i$. Subtracting the expression of Step~1 from that of Step~2 and inserting these identities,
+\[
+ G_i=\sum_{t\in O_i,\,t>f}P'_tp_tR_{t,i}+\sum_{u\in I_i}w_u\Bigl[\sum_{t\in O_i,\,t>u}P'_tp_tV_{t,i}+P'_{\rm end}a_i-P'_uV_{u,i}\Bigr],
+\]
+which is the stated identity. Since $\sigma$ is an $\eps$-SPE, $G_i\le\eps$.
+\end{proof}
+
+Write $H_i=\sum_{u\in I_i}w_u$, the probability that $i$ errs on the path if the others never do; then the miss probability of $\Gamma$ is $L=1-\prod_i(1-H_i)$. Put $h_i=H_i/x$, $\rho_i(u)=w_u/H_i$ for $u\in I_i$ (a probability distribution on $I_i$), and $\pi_t=p_t/x$. By Lemma~\ref{lem:small}(c), $h_i\le\sum_{u\in I_i}p_u/x\le1+Kx$.
+
+\begin{lemma}[Second-order inequality for one player]\label{lem:second}
+Suppose $1-Kx\le h_j\le1+Kx$ for all players $j$. Then for every player $i$, $h_i\le1+x\Psi_i+Kx^2$, where
+\[
+ \Psi_i=\sum_{u\in I_i}\rho_i(u)\Bigl[\sum_{t\in O_i,\,f_i<t<u}\pi_t+\frac{1-b_u}{\D}\sum_{j\ne i}y_{u,j}+\sum_{t\in O_i,\,t>u}\pi_t\,\frac{b_u+\D-\beta_{t,i}}{\D}\Bigr]-\sum_{t\in O_i,\,t>f_i}\pi_t\,y_{t,i}.
+\]
+\end{lemma}
+\begin{proof}
+Write $a=a_i$, $f=f_i$ and, for $u\in I_i$, $S_u=\sum_{t\in O_i,\,f\le t<u}p_t$; by Lemma~\ref{lem:small}(d), $S_u$ and $\sum_{t\in O_i}p_t$ are at most $Kx$.
+
+Step 1 (first-order form of $M_u$). Since $P'_{\rm end}=P'_u\prod_{t\in O_i,\,t>u}(1-p_t)\ge P'_u-\sum_{t\in O_i,\,t>u}p_t$ and $P'_u\le1$,
+\[
+ M_u\ge P'_u(a-V_{u,i})-\sum_{t\in O_i,\,t>u}p_t(a-V_{t,i})-\sum_{t\in O_i,\,t>u}p_t(1-P'_t)V_{t,i}.
+\]
+The last sum is at most $(\sum_{t\in O_i}p_t)^2\le Kx^2$. By Lemma~\ref{lem:exit}(b), $a-V_{u,i}\ge\D-Kx>0$, and $P'_u\ge1-S_u$, so $P'_u(a-V_{u,i})\ge(1-S_u)(a-V_{u,i})$.
+
+Step 2 (inserting Lemma~\ref{lem:exit}). Put $\delta_u=a-b_u-\D\ge0$. By Lemma~\ref{lem:exit}(b), $a-V_{u,i}\ge\D+\delta_u-(1-b_u)x\sum_{j\ne i}y_{u,j}-Kx^2$; by Lemma~\ref{lem:exit}(a), $a-V_{t,i}\le b_u+\D+\delta_u-\beta_{t,i}+Kx$. Using $S_u\le Kx$ and $y\le1$,
+\[
+ M_u\ge\D-\D S_u-(1-b_u)x\sum_{j\ne i}y_{u,j}-\sum_{t\in O_i,\,t>u}p_t(b_u+\D-\beta_{t,i})+\delta_u\Bigl(1-S_u-\sum_{t\in O_i,\,t>u}p_t\Bigr)-Kx^2 .
+\]
+The term with $\delta_u$ is nonnegative for $x\le x_0$ and is dropped.
+
+Step 3 (inserting into Lemma~\ref{lem:decomp}). By Lemma~\ref{lem:exit}(c) and $P'_t\ge1-Kx$, $\sum_{t\in O_i,\,t>f}P'_tp_tR_{t,i}\ge\D x\sum_{t\in O_i,\,t>f}p_t\,y_{t,i}-Kx^3$. Multiplying the bound of Step~2 by $w_u$, summing over $u\in I_i$ (where $\sum_uw_u=H_i\le Kx$), and using $G_i\le\eps=\D x$,
+\[
+ \D H_i\le\D x+\sum_{u\in I_i}w_u\Bigl[\D S_u+(1-b_u)x\sum_{j\ne i}y_{u,j}+\sum_{t\in O_i,\,t>u}p_t(b_u+\D-\beta_{t,i})\Bigr]-\D x\sum_{t\in O_i,\,t>f}p_ty_{t,i}+Kx^3 .
+\]
+Step 4. Divide by $\D x^2$ after writing $w_u=xh_i\rho_i(u)$ and $p_t=x\pi_t$. The bracket, divided by $x$, is bounded by $K$, and $|h_i-1|\le Kx$, so replacing $h_i$ by $1$ in front of it costs at most $Kx^2$ after multiplication by $x$. This gives $h_i\le1+x\Psi_i+Kx^2$.
+\end{proof}
+
+\paragraph{Representative positions.} For a vector $u=(u_1,\dots,u_n)$ with $u_j\in I_j$ (the positions are distinct, because each node has one mover), and for two players with $u_i<u_j$, put $t=u_i$, $s=u_j$, $I_{ij}=\one\{f_j<t\}$ and
+\[
+ E_{ij}=I_{ij}(1-y_{t,j})+\frac{b_t+(1-b_t)y_{t,j}}{\D},\qquad
+ F_{ij}=\frac{(1-b_s)\,y_{s,i}}{\D}-y_{s,i}-\frac{\beta_{s,i}}{\D}.
+\]
+Let $\Phi(u)$ be the sum of $E_{ij}+F_{ij}$ over all unordered pairs of players, each pair ordered so that $u_i<u_j$.
+
+\begin{lemma}[Slot count]\label{lem:slot}
+Let $T\ge n$ and $A=(1/\D-2)_+$. Let $u_1,\dots,u_n$ be distinct positions in $\{1,\dots,T\}$, and suppose that for each $j$: $b_{u_j}\in[0,1-\D]$; $y_{u_j,i}\in[0,1]$ for $i\ne j$, with at most $T-u_j$ of them positive; $\beta_{u_j,i}\ge\D$ whenever $y_{u_j,i}>0$ and $\beta_{u_j,i}\ge0$ otherwise; and $I_{ij}\in\{0,1\}$. Then $\Phi(u)\le\kappa(n,T,\D)$.
+\end{lemma}
+\begin{proof}
+Assign $E_{ij}$ to the earlier player $i$ and $F_{ij}$ to the later player $j$ of each pair. Fix a player $j$ of rank $r$ (that is, $r-1$ positions are smaller than $s=u_j$), so $s\ge r$. Put $\nu=(1-b_s)/\D\in[1,1/\D]$.
+
+Step 1 (terms with later players). For a later player $l$, $E_{jl}=\frac1\D-(1-y_{s,l})(\nu-I_{jl})$, since $(b_s+(1-b_s)y)/\D=\frac1\D-\nu(1-y)$. As $\nu\ge1\ge I_{jl}$, $E_{jl}\le\frac1\D$, and $E_{jl}\le\frac1\D-(\nu-1)$ if $y_{s,l}=0$.
+
+Step 2 (terms with earlier players). For an earlier player $i$, $F_{ij}=(\nu-1)y_{s,i}-\beta_{s,i}/\D$. If $y_{s,i}=0$ this is at most $0$. If $y_{s,i}>0$ then $\beta_{s,i}\ge\D$ and $y_{s,i}\le1$, so $F_{ij}\le\nu-2$.
+
+Step 3 (counting slots). Let $\lambda$ be the number of later players $l$ with $y_{s,l}>0$ and $\alpha$ the number of earlier players $i$ with $y_{s,i}>0$; then $\lambda\le n-r$, $\alpha\le r-1$ and $\alpha+\lambda\le T-s\le T-r$. The terms assigned to $j$ total at most
+\[
+ \frac{n-r}{\D}-(n-r-\lambda)(\nu-1)+\alpha(\nu-2)_+ .
+\]
+If $\nu\le2$ this is at most $(n-r)/\D$. If $\nu>2$, raising $\lambda$ by one at the expense of $\alpha$ changes the bound by $(\nu-1)-(\nu-2)>0$; so the bound is largest with $\lambda=n-r$ (possible since $T-r\ge n-r$), and then $\alpha\le\min(r-1,T-r-(n-r))=\min(r-1,k)$. In both cases the terms assigned to $j$ total at most $(n-r)/\D+A\min(k,r-1)$, because $\nu-2\le1/\D-2$.
+
+Step 4. Summing over $r=1,\dots,n$ gives $\Phi(u)\le\binom n2/\D+A\sum_r\min(k,r-1)=\kappa(n,T,\D)$.
+\end{proof}
+
+\begin{proof}[Proof of the upper bound of Theorem~\ref{thm:joint} for $T>n$]
+Step 1 (reduction). If $L\le nx+\kappa x^2$ there is nothing to prove. Otherwise $L>nx$. Since $L\le\sum_jH_j$ and each $H_j\le x(1+Kx)$, every $H_j\ge L-(n-1)x(1+Kx)\ge x-Kx^2$. So $1-Kx\le h_j\le1+Kx$ for all $j$, all $n$ players move on the path, and Lemma~\ref{lem:second} applies.
+
+Step 2 (from $\pi$ to $\rho$). For $t\in I_j$, $w_t\le p_t\le w_t/(1-H_j)$, so $\pi_t=h_j\rho_j(t)(1+\theta_tKx)$ with $|\theta_t|\le1$, and $h_j=1+O(x)$. Every coefficient of $\pi_t$ in $\Psi_i$ is bounded by $K$ in absolute value (recall $y\le1$, $b,\beta\in[0,1]$), and $\sum_t\pi_t\le K$. So replacing each $\pi_t$, $t\in I_j$, by $\rho_j(t)$ changes $\Psi_i$ by at most $Kx$. Call the result $\bar\Psi_i$.
+
+Step 3 (expectation over positions). Let $U=(U_1,\dots,U_n)$ have independent coordinates with $U_j\sim\rho_j$. Then, term by term,
+\[
+ \bar\Psi_i=\mathbf E\Bigl[\sum_{j\ne i}\one\{f_i<U_j<U_i\}+\frac{1-b_{U_i}}{\D}\sum_{j\ne i}y_{U_i,j}+\sum_{j:\,U_j>U_i}\frac{b_{U_i}+\D-\beta_{U_j,i}}{\D}-\sum_{j\ne i:\,U_j>f_i}y_{U_j,i}\Bigr].
+\]
+Collect the terms by pairs. For a pair with $U_i<U_j$: the first sum contributes $I_{ij}$ (from the constraint of $j$); the second contributes $(1-b_{U_i})y_{U_i,j}/\D$ (from $i$) and $(1-b_{U_j})y_{U_j,i}/\D$ (from $j$); the third contributes $1+(b_{U_i}-\beta_{U_j,i})/\D$ (from $i$); the last contributes $-y_{U_j,i}$ (from $i$, since $U_j>U_i\ge f_i$) and $-I_{ij}y_{U_i,j}$ (from $j$). The total is $1+E_{ij}+F_{ij}$. Hence $\sum_i\bar\Psi_i=\binom n2+\mathbf E[\Phi(U)]$.
+
+Step 4 (conclusion). By the Bonferroni inequality for the independent events ``$i$ errs'', $L\le\sum_iH_i-\sum_{i<j}H_iH_j+\sum_{i<j<l}H_iH_jH_l$. With $H_i=xh_i$, Lemma~\ref{lem:second}, Step~2 and $h_ih_j\ge1-Kx$,
+\[
+ L\le nx+x^2\Bigl(\sum_i\bar\Psi_i-\binom n2\Bigr)+Kx^3=nx+x^2\,\mathbf E[\Phi(U)]+Kx^3 .
+\]
+Lemma~\ref{lem:exit}(d,e) shows that every value of $U$ satisfies the hypotheses of Lemma~\ref{lem:slot} (with $b_t\le1-\D$ and $y\le1$). So $\mathbf E[\Phi(U)]\le\kappa(n,T,\D)$. All constants depend only on $n$ and $\D$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:joint}: matching construction}\label{sec:construction}
+Let $m=\min(n,T)$, $k=T-m$, and label $m$ players $1,\dots,m$. For $i\le m$ let the \emph{active set} $J_i$ consist of all players $j>i$ and, if $\D<1/2$, of the players $1,\dots,\min(k,i-1)$. Write $d_i=|J_i|$ and $\gamma_i=|\{j>i:\,i\in J_j\}|$.
+
+\paragraph{The game.} The main path consists of decision nodes of players $1,\dots,m$ in this order and ends at a terminal node where each of the $m$ players receives $\D$. The wrong child of the node of player $i$ is the start of a \emph{chain}: a path of decision nodes, one for each player of $J_i$ (in any fixed order), ending at a terminal node at which every player of $J_i$ receives $\D$ and all other players receive $0$. At the chain node of a player $j\in J_i$, the wrong action stops the chain at a terminal node where $j$ receives $0$, player $i$ receives $1$, the other players of $J_i$ receive $\D$ and the remaining players receive $0$. Every chain node takes the wrong action with probability $x$; the node of player $i$ on the main path takes it with probability
+\[
+ p_i=\frac{\eps-R_i}{V_i-W_i},
+\]
+where $V_i$ and $R_i$ are the expected payoff and the regret of player $i$ in the subgame at the next main-path node (or the final terminal node), and $W_i=1-(1-x)^{d_i}$ is her expected payoff in her chain. These are computed from the bottom of the main path upward.
+
+\begin{lemma}[Properties of the construction]\label{lem:construction}
+For $x$ small enough (depending on $n$ and $\D$): the game has depth at most $T$, at most $n$ players and margin $\D$; the profile is an $\eps$-SPE; and
+\[
+ V_i=\D-\D(m-i-\gamma_i)x+O(x^2),\quad R_i=\D \gamma_ix^2+O(x^3),\quad p_i=x+\Bigl(m-i+\frac{d_i}{\D}-2\gamma_i\Bigr)x^2+O(x^3).
+\]
+\end{lemma}
+\begin{proof}
+Step 1 (size and margin). The node of player $i$ is at depth $i$ and her chain has $d_i\le(m-i)+k=T-i$ nodes, so every path has at most $T$ decision nodes. At the main-path node of $i$, the backward-induction payoff of $i$ is $\D$ (the end of the main path) against $0$ (the end of her chain). At a chain node of $j$, it is $\D$ (the end of the chain) against $0$ (stopping). Payoffs lie in $[0,1]$.
+
+Step 2 (chain nodes). A player $j$ appears at most once in each chain. At her chain node, continuing gives her $\D$ whatever the later chain movers do, since she receives $\D$ at every terminal node of the chain except her own stop; stopping gives $0$. Her regret in the subgame at that node is therefore $x\D=\eps$.
+
+Step 3 (averaging). If a player does not move at a node, her regret in the subgame at that node is the average of her regrets in the two children with weights $1-p$ and $p$. In a chain every player has at most one node, so by Step~2 and this averaging each player's regret is at most $\eps$ in every subgame of a chain. On the main path, a player $j$ who does not move at a node again has regret at most the larger of her regrets in the two children. So it suffices to check the regret of player $i$ at her own main-path node.
+
+Step 4 (main-path node of $i$). By Step~3 applied below, $R_i\le\eps$. Her best continuation value after the correct action is $V_i+R_i$, after the wrong one $W_i$ (she does not move in her chain). We show below that $V_i-W_i=\D+O(x)>0$. Then her regret is $V_i+R_i-(1-p_i)V_i-p_iW_i=R_i+p_i(V_i-W_i)=\eps$, and $0\le p_i\le1$ for small $x$.
+
+Step 5 (expansions). Assume the expansion of $p_j$ for all $j>i$ (an induction from $j=m$ down). In the subgame after the node of $i$, the main path is left at the node of $j>i$ with probability $x+O(x^2)$ (it is reached with probability $1-O(x)$), and in the chain of $j$ player $i$ receives $\D+O(x)$ if $i\in J_j$ and $0$ otherwise. So $V_i=\D(1-(m-i)x)+\D \gamma_ix+O(x^2)$. Her regret there arises only in the chains of the $\gamma_i$ players $j>i$ with $i\in J_j$, each reached with probability $x+O(x^2)$ and each giving regret $\eps$ (Step~2): $R_i=\gamma_ix\eps+O(x^3)=\D \gamma_ix^2+O(x^3)$. Her payoff in her own chain is $1$ if some chain player stops, so $W_i=1-(1-x)^{d_i}=d_ix+O(x^2)$. Hence
+\[
+ p_i=\frac{\D x(1-\gamma_ix)+O(x^3)}{\D\bigl[1-(m-i-\gamma_i)x-d_ix/\D\bigr]+O(x^2)}=x+\Bigl(m-i+\frac{d_i}{\D}-2\gamma_i\Bigr)x^2+O(x^3).
+\]
+\end{proof}
+
+\begin{proof}[Proof of the lower bound of Theorem~\ref{thm:joint}]
+The miss probability of the construction is $1-\prod_i(1-p_i)=\sum_ip_i-\sum_{i<j}p_ip_j+O(x^3)$. By Lemma~\ref{lem:construction} it equals
+\[
+ mx+x^2\Bigl[\sum_{i=1}^m(m-i)-\binom m2+\frac1\D\sum_id_i-2\sum_i\gamma_i\Bigr]+O(x^3).
+\]
+Here $\sum_i(m-i)=\binom m2$. Let $e_i=d_i-(m-i)$ be the number of earlier players in $J_i$; then $e_i=\min(k,i-1)$ if $\D<1/2$ and $e_i=0$ otherwise, and $\sum_ie_i=\sum_i\gamma_i$, since both count the pairs $j<i$ with $j\in J_i$. So $\sum_id_i=\binom m2+\sum_i\gamma_i$, and the bracket equals $\binom m2/\D+(1/\D-2)\sum_ie_i=\kappa(n,T,\D)$. For fixed $n$ there are finitely many different constructions (they do not change once $T\ge 2n-1$), so the remainder is uniform in $T$.
+\end{proof}
+
+\begin{remark}[Why one-half]
+Adding an earlier player $j$ to the active set of a later mover $i$ has three effects of order $x^2$ in normalized units. Player $i$'s wrong action becomes more attractive, since $j$ may stop in $i$'s chain and give $i$ the payoff $1$: this raises $p_i$ by $x^2/\D$. Player $j$ now receives about $\D$ instead of $0$ after the exit of $i$, which raises her value after her own correct action and lowers $p_j$ by $x^2$. And $j$ uses part of her regret budget in $i$'s chain, which lowers $p_j$ by another $x^2$. The net effect $1/\D-2$ is positive exactly when $\D<1/2$. Lemma~\ref{lem:slot} shows that no other arrangement does better.
+\end{remark}
+
+Table~\ref{tab:coef} shows, for three players and $\D=1/4$, the normalized second-order term $(Q-3x)/x^2$, where $Q$ is the miss probability of the construction, computed exactly and then rounded to five decimals. The last two rows agree because the construction uses at most five decisions once $T\ge5$.
+
+\begin{table}[ht]
+\centering
+\caption{$(Q-3x)/x^2$ for the construction with $n=3$ and $\D=1/4$, and the coefficient $\kappa$ of Theorem~\ref{thm:joint}.}\label{tab:coef}
+\begin{tabular}{rrrrr}\toprule
+Depth $T$ & $x=10^{-3}$ & $x=10^{-4}$ & $x=10^{-5}$ & $\kappa(3,T,1/4)$\\\midrule
+\inputrows{../results/table_coefficients.tex}\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Other criteria}\label{sec:other}
+\subsection{Loss of expected payoff}
+Let $P_n$ be the supremum, over the same games and profiles as $L_n$ and over all players $i$, of the loss $a_i-U_i(\text{root})$ of player $i$'s expected payoff relative to her backward-induction payoff.
+
+\begin{proposition}[Payoff loss]\label{prop:loss}
+Always $P_n\le L_n$, and $P_n=L_n=q_T$ if $n\ge T+1$. For fixed $n$ and $\D$, uniformly in $T$,
+\[
+ P_n=\min\{T,\,n-1+\D\}\,x+O(x^2).
+\]
+\end{proposition}
+\begin{proof}
+Step 1 ($P_n\le L_n$). Player $i$ receives $a_i$ at the backward-induction terminal history and at least $0$ elsewhere, so her loss is at most $a_i$ times the miss probability, hence at most $L_n$.
+
+Step 2 ($n\ge T+1$). Add to the game of Theorem~\ref{thm:enough}, Step~3, a player who never moves and receives $1$ at the backward-induction terminal history and $0$ elsewhere. Her loss is the miss probability $q_T$.
+
+Step 3 (upper bound). Let player $i$ use $\sigma^i$ (correct actions on the backward-induction path of the whole game). Her gain is at most $\eps$. Under $\sigma^i$ the backward-induction terminal history is reached unless another player errs on the path, which by Lemma~\ref{lem:small}(c) has probability at most $(n-1)x(1+Kx)$. So $U_i\ge U^{\sigma^i}_i-\eps\ge a_i(1-(n-1)x(1+Kx))-\eps$, and the loss is at most $(n-1+\D)x+Kx^2$. If $T\le n-1$, Step~1, Theorem~\ref{thm:enough} and Lemma~\ref{lem:qexp} give the bound $Tx+O(x^2)$ instead.
+
+Step 4 (lower bound, $T\ge n$). Player $1$ moves first; she receives $1$ at the backward-induction terminal history, $1-\D$ after her own wrong action and $0$ after any later wrong action. Players $2,\dots,n$ then move once each along the path, each taking the wrong action with probability $x$ and receiving $0$ after her own wrong action and $\D$ at every other terminal node. Player~1's values are $(1-x)^{n-1}$ after her correct action and $1-\D$ after the wrong one; let her wrong action have probability $p=\eps/[(1-x)^{n-1}-(1-\D)]$. Player~1's wrong action ends the game. The margin is $\D$ at every node. Player~1's regret at her node is $p[(1-x)^{n-1}-(1-\D)]=\eps$, and each later player's regret at her own node is $x\D=\eps$; every player moves once, so by averaging (as in Step~4 of the proof of Theorem~\ref{thm:enough}) the profile is an $\eps$-SPE. Player~1's loss is $1-(1-p)(1-x)^{n-1}-p(1-\D)=1-(1-x)^{n-1}+\eps=(n-1+\D)x+O(x^2)$. For $T\le n-1$, Step~2 gives $q_T=Tx+O(x^2)$.
+\end{proof}
+
+\subsection{A single player and the one-shot test}
+A profile passes the \emph{one-shot test} with tolerance $\eps$ if at every node the mover cannot gain more than $\eps$ by changing her action at that node alone, keeping the rest of the profile fixed. Every $\eps$-SPE passes it.
+
+\begin{proposition}[One player]\label{prop:one}
+Let $n=1$. (a) Under $\eps$-SPE the largest miss probability is $\min(1,x)$ for every $T\ge1$. (b) Under the one-shot test with tolerance $\eps$ it is $\min(1,Tx)$. (c) If $\eps<\D$, every pure profile that passes the one-shot test, for any number of players, follows backward induction in every subgame.
+\end{proposition}
+\begin{proof}
+(a) With one player, $V_{u,1}\le b_u$ for every exit (her actual value in a subgame is at most her best value there, which is the backward-induction value), and Lemma~\ref{lem:decomp} has no opponent terms: her gain from always acting correctly is $\sum_uw_u(a_1-V_{u,1})\ge\D\sum_uw_u=\D L$. So $L\le x$. One decision with wrong-action probability $\min(1,x)$ attains the bound (if $x\ge1$ the regret of always acting wrongly is $\D\le\eps$).
+
+(b) Upper bound: let $V_s$ be her expected payoff at the $s$-th node of the backward-induction path. The one-shot test gives $V_s\ge V_{s+1}-\eps$, so $V_1\ge a_1-T\eps$ (the same telescoping step as in the proof of Lemma~5.1 of Flesch and Predtetchinski, 2016). As in (a), $a_1-V_1\ge\D L$, so $L\le Tx$. Lower bound: take a path of $T$ decisions paying $\D$ at its end and $0$ after every wrong action. With $t$ decisions remaining, let the wrong action have probability $x/(1-(t-1)x)$ if $tx<1$ and $1$ if $tx\ge1$. While $tx<1$, the value with $t$ decisions remaining is $\D(1-tx)$, the one-shot gain at each node is exactly $\eps$, and the miss probability is $tx$; at the first node with $tx\ge1$ the wrong action is taken surely, its one-shot gain is $\D(1-(t-1)x)\le\eps$, and above it all values are $0$. So the miss probability is $\min(1,Tx)$.
+
+(c) Induction from the bottom: if play below a node follows backward induction, the mover's one-shot gain from her correct action is her margin, at least $\D>\eps$, so a pure profile passing the test takes the correct action there.
+\end{proof}
+
+Part~(c) is a quantitative form of the result of Mailath, Postlewaite and Samuelson (2005) that, in finite games and for small $\eps$, pure approximate and exact subgame perfect equilibria coincide.
+
+\subsection{Public chance moves}\label{sec:chance}
+Allow chance nodes with fixed probabilities, observed by all players; count only decision nodes in the depth, and require the margin $\D$ for the backward-induction values, which now take expectations at chance nodes. A wrong action is a move to the wrong child at a decision node reached in play; the miss probability is the probability of at least one wrong action. It equals the total variation distance between the distributions of terminal histories under the profile and under backward-induction play, because each terminal history reached without a wrong action has at most its backward-induction probability.
+
+\begin{proposition}[Public chance]\label{prop:chance}
+With public chance moves, the miss probability of every $\eps$-SPE is at most $q_T$; and if $8n\eps\le\D^2$, it is at most the smaller root of $r(\D-2r)=n\eps$, for every depth.
+\end{proposition}
+\begin{proof}
+Step 1 (first bound). Fix a subgame $\Gamma_v$ and a realization $\omega$ of all chance moves in it (a child at every chance node). Removing the chance nodes according to $\omega$ gives a game without chance, and the miss probability of $\Gamma_v$ is the average over $\omega$ of the miss probabilities $L_\omega(v)$ of these games under the same behavior, since behavior does not depend on future chance moves. We show by induction that $L_\omega(v)\le q_t$ for every $\omega$, where $t$ is the depth of $\Gamma_v$. At a chance node, $L_\omega(v)$ is the value at the child chosen by $\omega$. At a decision node of player $i$, let $a^\omega$ and $b^\omega$ be her payoffs at the terminal nodes reached from $C(v)$ and $W(v)$ when all movers take the correct actions and chance follows $\omega$; their averages over $\omega$ are the backward-induction values $a\ge b+\D$. As in Lemma~\ref{lem:gap}, her expected payoffs given $\omega$ satisfy $V^\omega_C\ge(1-q_{t-1})a^\omega$ and $V^\omega_W\le b^\omega+q_{t-1}(1-b^\omega)$; averaging over $\omega$ gives $V_C-V_W\ge g(q_{t-1})$. The one-shot argument of Theorem~\ref{thm:enough}, Step~2, gives $p_v\le\eps/g(q_{t-1})$ if $g(q_{t-1})>\eps$, hence $L_\omega(v)=p_v+(1-p_v)L_\omega(C(v))\le q_t$ for every $\omega$.
+
+Step 2 (second bound). Let $r$ be the smaller root, so $\D-2r\ge\D/2$. If the miss probabilities of the subgames at $C(v)$ and $W(v)$ are at most $r$, then $V_C\ge a-r$ and $V_W\le b+r$, because payoffs lie in $[0,1]$ and the backward-induction values are the expected payoffs without wrong actions; so $V_C-V_W\ge\D-2r$. Lemma~\ref{lem:first} holds with $g(e)$ replaced by $\D-2e$ and with ``backward-induction path'' replaced by the tree of nodes reached without a wrong action: at chance nodes both the gain and $D_i$ are averages over the children. The induction of Theorem~\ref{thm:fixed} then gives a miss probability of at most $n\eps/(\D-2r)=r$.
+\end{proof}
+
+Theorem~\ref{thm:joint} is stated and proved only for games without chance moves.
+
+\section{An exact finite characterization}\label{sec:exact}
+For parameters outside the expansion, $L_n$ is the solution of a finite recursion over sets. Call a tuple $(\alpha,v,\beta,q)\in[0,1]^n\times[0,1]^n\times[0,1]^n\times[0,1]$ \emph{feasible at depth $t$} if some game with at most $n$ players, depth at most $t$ and margin $\D$, and some $\eps$-SPE of it, have backward-induction payoffs $\alpha$, expected payoffs $v$, best continuation values $\beta$ (the vector of the $U^*_j$) and miss probability $q$ at the root.
+
+\begin{proposition}[Set recursion]\label{prop:exact}
+Let $S_0=\{(z,z,z,0):z\in[0,1]^n\}$. For $t\ge0$ let $S_{t+1}$ be the union of $S_t$ and of all tuples
+\[
+ \bigl(\alpha^C,\ (1-p)v^C+pv^W,\ \beta,\ p+(1-p)q^C\bigr),\qquad
+ \beta_i=\max(\beta^C_i,\beta^W_i),\ \ \beta_j=(1-p)\beta^C_j+p\beta^W_j\ (j\ne i),
+\]
+over $(\alpha^C,v^C,\beta^C,q^C),(\alpha^W,v^W,\beta^W,q^W)\in S_t$, players $i$ with $\alpha^C_i-\alpha^W_i\ge\D$, and $p\in[0,1]$, such that $\beta-v\le\eps\one$ componentwise. Then $S_t$ is the set of tuples feasible at depth $t$, each $S_t$ is compact, and $L_n=\max\{q:(\alpha,v,\beta,q)\in S_T\}$.
+\end{proposition}
+\begin{proof}
+Step 1. A game of depth at most $t+1$ is a terminal node or a root with mover $i$ and two subgames of depth at most $t$. The root tuple is obtained from the two child tuples by the formulas above (the formula for $\beta$ is the computation of $U^*$ in Section~\ref{sec:model}); the margin condition at the root is $\alpha^C_i-\alpha^W_i\ge\D$, and the regret condition at the root is $\beta-v\le\eps\one$. The conditions at all other nodes are those of the subgames. By induction on $t$, the feasible tuples at depth $t$ are exactly $S_t$: split a game at its root, or attach two witnessing games below a new root.
+
+Step 2. $S_0$ is compact. If $S_t$ is compact, the set of admissible $(\text{tuple}^C,\text{tuple}^W,p)$ for a given mover is a closed subset of the compact set $S_t\times S_t\times[0,1]$, and its image under the continuous map above is compact; $S_{t+1}$ is a finite union of compact sets. So the supremum defining $L_n$ is a maximum over $S_T$.
+\end{proof}
+
+The recursion is exact but is not implemented here; even for small $n$ and $T$ it requires computing with semialgebraic sets in dimension $3n+1$. We do not have a closed formula for $L_n$ when $1<n<T$ and $\eps$ is not small.
+
+\section{Programs and numerical checks}\label{sec:programs}
+The program \texttt{approximate\_play\_checks.py} (folder \texttt{code} of the repository, Python 3.10 or later, standard library only) computes in exact rational arithmetic and writes its log to \texttt{results/approximate\_play\_checks.txt} and the two tables of this paper to \texttt{results}. Its game evaluator takes an explicit tree with behavioral probabilities and checks, at every node and for every player, the margin $\D$ and that the regret against all continuation strategies is at most $\eps$.
+\begin{itemize}
+\item \emph{Worked example.} For $\D=1/2$ and $\eps=1/20$ the first mover's error is $1/7$ and the miss probability $8/35$; for $\eps=1/10$ and three stages, $q_1=1/5$, $q_2=3/5$, $q_3=1$, and the miss probability of the game of Theorem~\ref{thm:enough} is $1$.
+\item \emph{Theorem~\ref{thm:enough}.} For $\D\in\{1/4,1/2\}$, $\eps\in\{1/50,1/10\}$ and $T=1,\dots,6$, the complete tree of the proof is an $\eps$-SPE with miss probability exactly $q_T$. Table~\ref{tab:depth} gives the first depth $T^*$ with $q_T=1$ at $\D=1/2$, computed with an outward-rounded enclosure of the recursion (and exactly for $1/\eps=100$); the limit of $\eps T^*$ is $\D-\log(1+\D)=0.094535$.
+\item \emph{Theorem~\ref{thm:joint}, lower bound.} For $\D\in\{1/4,1/2,3/4,1\}$, $n\le4$, $T\le2n+1$ and $x\in\{10^{-3},10^{-4},10^{-5}\}$, the construction of Section~\ref{sec:construction} is an $\eps$-SPE of depth at most $T$, and $(Q-mx)/x^2$ approaches $\kappa(n,T,\D)$; at $x=10^{-5}$ the largest difference is $0.002840$. Table~\ref{tab:coef} shows the case $n=3$, $\D=1/4$.
+\item \emph{Lemma~\ref{lem:slot}.} The maximum of $\Phi$ over all main-path words of length between $n$ and $T$ in which every player moves, all representative positions, $b\in\{0,1-\D\}$, and all allocations of exit-subgame slots ($y\in\{0,1\}$, $\beta=\D y$) equals $\kappa(n,T,\D)$ for $\D\in\{1/4,1/2,3/4,1\}$, $n\le3$, $n\le T\le2n$, and for $\D\in\{1/4,1/2\}$, $n=4$, $T\in\{4,5,6\}$. ($\Phi$ is affine in each $b$ and each $y$, so these endpoint values give the maximum over the hypotheses of the lemma, and the bound is attained.)
+\item \emph{Section~\ref{sec:other}.} The payoff-loss game of Proposition~\ref{prop:loss} is an $\eps$-SPE with loss exactly $1-(1-x)^{n-1}+\eps$ for $n\in\{2,3,4\}$, $\D\in\{1/4,1/2,1\}$, $x=1/1000$; the one-shot chain of Proposition~\ref{prop:one} at $\D=1/2$, $x=1/10$ has largest one-shot gain $\eps$ and miss probability $\min(1,Tx)$ for $T\in\{1,3,5,8,10,12\}$.
+\end{itemize}
+The program checks constructed games and the combinatorial Lemma~\ref{lem:slot}. It does not search over all games, so it does not test the upper bound of Theorem~\ref{thm:joint} as a whole; that bound rests on the proof in Section~\ref{sec:upper}.
+
+\begin{table}[ht]
+\centering
+\caption{First depth $T^*$ with $q_T=1$ at $\D=1/2$.}\label{tab:depth}
+\begin{tabular}{lrrrr}\toprule
+\inputrows{../results/table_depth.tex}\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Relation to earlier work}\label{sec:literature}
+Approximate subgame perfection in the sense used here, a bound $\eps$ on the gain from any unilateral continuation strategy in every subgame, is the contemporaneous perfect $\eps$-equilibrium of Mailath, Postlewaite and Samuelson (2005) specialised to finite undiscounted games. They show that in a finite game, for $\eps$ small enough, pure-strategy approximate and exact subgame perfect equilibria coincide, and that a mixed $\eps$-equilibrium need not be an exact equilibrium of any nearby game, because it may put a small probability on an action that is far from optimal. Proposition~\ref{prop:one}(c) is a quantitative form of the first fact. The results of this paper measure how far the second phenomenon can go under a uniform incentive gap. Fudenberg and Levine (1983) relate subgame perfect equilibria of finite- and infinite-horizon games through approximate equilibria.
+
+Mailath, Postlewaite and Samuelson (2005) also discuss the construction of Radner (1980): approximate perfect equilibria with cooperation in finitely repeated oligopoly for arbitrarily small $\eps$. As they describe it, payoffs there are averages over periods, so the gain from a single deviation shrinks as the horizon grows. A uniform margin $\D$ at every decision node rules out this channel.
+
+The distinction between a one-shot test and a test against full continuation strategies is standard. Flesch and Predtetchinski (2016), Section~5, define robustness to one-shot deviations for a history-dependent tolerance, note that it is weaker than the full requirement, and show, for bounded lower semicontinuous payoffs, by telescoping along the play that one-shot robustness with tolerances $2^{-|h|-1}\varphi(h)$ implies the full requirement with tolerances $\varphi(h)$. Their setting is pure strategies in perfect-information games of infinite duration. The bound $T\eps$ for the one-shot test in Proposition~\ref{prop:one} uses the same telescoping step.
+
+Aumann (1995) shows that common knowledge of rationality in a perfect-information game implies the backward induction outcome, and Samet (2013) shows the same for common belief of rationality when rationality is defined in terms of belief. Takahashi and Tercieux (2020) study robustness to incomplete information under almost common certainty of payoffs and show that backward induction leads to the unique robust outcome in a generic perfect-information game. In these papers the departure from exact rationality concerns knowledge, beliefs or payoffs. Here the payoffs are known and the departure is a tolerance $\eps$ on the gain from deviating in every subgame. Trembling-hand perfection (Selten, 1975) also lets players err with small probabilities, but there the errors are given perturbations and the limit is taken as they vanish, whereas here the errors are the largest that the tolerance allows.
+
+\section{Limits}\label{sec:limits}
+\paragraph{Model.} The games are finite, have perfect information and binary actions, payoffs in $[0,1]$, and a uniform margin $\D$ at every decision node, including nodes off the backward-induction path. Profiles are behavioral with independent randomizations. The criterion is the probability of leaving the backward-induction path (equivalently, total variation distance on terminal histories); Section~\ref{sec:other} treats one other criterion, the loss of expected payoff. Approximate subgame perfection is measured by the regret against all unilateral continuation strategies in every subgame; the one-shot test is treated only for a single player and for pure profiles.
+
+\paragraph{Asymptotics.} Theorem~\ref{thm:joint} is an expansion as $x\to0$ for fixed $n$ and $\D$. Its constants $K$ and $x_0$ depend on $n$ and $\D$ and are not computed; the expansion says nothing about the miss probability at a given positive $\eps$. The critical-depth statement of Theorem~\ref{thm:enough} is a limit as $\eps\to0$. Proposition~\ref{prop:loss} is a first-order statement only.
+
+\paragraph{Chance and exact values.} With chance moves only the two bounds of Proposition~\ref{prop:chance} are shown; Theorem~\ref{thm:joint} is not claimed, and the equality part of Theorem~\ref{thm:enough} holds only through games without chance. For $1<n<T$ and $\eps$ not small no closed formula for $L_n$ is given; the set recursion of Section~\ref{sec:exact} is exact but not implemented.
+
+\paragraph{Computations.} The program checks the constructed games in exact arithmetic for the listed parameters, the depth recursion of Theorem~\ref{thm:enough} (the equality game and the first depths $T^*$), and the combinatorial Lemma~\ref{lem:slot} for small $n$ and $T$. It does not optimize over all games and does not replace the proof of the upper bound of Theorem~\ref{thm:joint}.
+
+\section{How this work was carried out}\label{sec:ai}
+
+{\sloppy The modeling work in this paper was carried out by the author with the use of two AI systems, Astra~6.3 (OpenAI) and Claude Fable~5.2 (Anthropic), under the author's direction and step-by-step guidance. The author chose the problem, directed the work at each stage, decided which results to pursue and set the standards of verification. Under that direction the AI systems were used to derive and check the proofs, to write the program, to run the computations and to draft the text. The author has read the statements of the results and followed the overall structure of the proofs, but has not checked every argument line by line. The line-by-line verification was delegated to a second AI system, Claude Fable~5.2, which checked the arguments separately and corrected them where needed. The author is responsible for the content and for any errors. The results have not yet been peer reviewed.\par}
+
+\textbf{Status of the claims:} \emph{Proved in the text:} Theorems~\ref{thm:joint}, \ref{thm:enough} and~\ref{thm:fixed}, Lemmas~\ref{lem:gap} to~\ref{lem:construction}, and Propositions~\ref{prop:loss} to~\ref{prop:exact}. \emph{Proved and checked by exact computation:} the worked example of Section~\ref{sec:intro}; the equality case of Theorem~\ref{thm:enough} for $T\le6$ and the listed values of $\D$ and $\eps$; the construction of Section~\ref{sec:construction} (every subgame of every listed instance); Lemma~\ref{lem:slot} for $n\le3$ and for $n=4$, $T\le6$; the constructions of Propositions~\ref{prop:loss} and~\ref{prop:one} for the listed parameters. \emph{Computed:} the entries of Tables~\ref{tab:coef} and~\ref{tab:depth} (exact rational values rounded for display; the critical depths by an outward-rounded enclosure). \emph{Taken from the literature:} the telescoping step of the one-shot bound and the qualitative fact behind Proposition~\ref{prop:one}(c) (Section~\ref{sec:literature}).
+
+\textbf{Limits:} They are listed in Section~\ref{sec:limits}. In short: finite games of perfect information with a uniform margin and behavioral strategies; Theorem~\ref{thm:joint} is an expansion for small $x$ with constants that are not computed, and is proved without chance moves only; the program checks constructions and the combinatorial step, not the upper bound over all games.
+
+{\sloppy\textbf{Programs and saved outputs:} The program and its saved outputs are at \url{https://github.com/tatashbar/approximate-play-backward-induction}. Section~\ref{sec:programs} describes what the program checks.\par}
+
+\begin{thebibliography}{9}
+\small
+\bibitem{Aumann1995} Aumann, R. J. (1995). Backward induction and common knowledge of rationality.
+  \emph{Games and Economic Behavior}, 8(1), 6--19.
+  \href{https://doi.org/10.1016/S0899-8256(05)80015-6}{doi:10.1016/S0899-8256(05)80015-6}.
+\bibitem{FP2016} Flesch, J., and Predtetchinski, A. (2016). On refinements of subgame perfect
+  $\epsilon$-equilibrium. \emph{International Journal of Game Theory}, 45(3), 523--542.
+  \href{https://doi.org/10.1007/s00182-015-0468-8}{doi:10.1007/s00182-015-0468-8}.
+\bibitem{FL1983} Fudenberg, D., and Levine, D. (1983). Subgame-perfect equilibria of finite- and
+  infinite-horizon games. \emph{Journal of Economic Theory}, 31(2), 251--268.
+  \href{https://doi.org/10.1016/0022-0531(83)90076-5}{doi:10.1016/0022-0531(83)90076-5}.
+\bibitem{MPS2005} Mailath, G. J., Postlewaite, A., and Samuelson, L. (2005). Contemporaneous perfect
+  epsilon-equilibria. \emph{Games and Economic Behavior}, 53(1), 126--140.
+  \href{https://doi.org/10.1016/j.geb.2005.05.002}{doi:10.1016/j.geb.2005.05.002}.
+\bibitem{Radner1980} Radner, R. (1980). Collusive behavior in noncooperative epsilon-equilibria of
+  oligopolies with long but finite lives. \emph{Journal of Economic Theory}, 22(2), 136--154.
+  \href{https://doi.org/10.1016/0022-0531(80)90037-X}{doi:10.1016/0022-0531(80)90037-X}.
+\bibitem{Samet2013} Samet, D. (2013). Common belief of rationality in games of perfect information.
+  \emph{Games and Economic Behavior}, 79, 192--200.
+  \href{https://doi.org/10.1016/j.geb.2013.01.008}{doi:10.1016/j.geb.2013.01.008}.
+\bibitem{Selten1975} Selten, R. (1975). Reexamination of the perfectness concept for equilibrium points
+  in extensive games. \emph{International Journal of Game Theory}, 4(1), 25--55.
+  \href{https://doi.org/10.1007/BF01766400}{doi:10.1007/BF01766400}.
+\bibitem{TT2020} Takahashi, S., and Tercieux, O. (2020). Robust equilibrium outcomes in sequential
+  games under almost common certainty of payoffs. \emph{Journal of Economic Theory}, 188, 105068.
+  \href{https://doi.org/10.1016/j.jet.2020.105068}{doi:10.1016/j.jet.2020.105068}.
+\end{thebibliography}
+\end{document}
